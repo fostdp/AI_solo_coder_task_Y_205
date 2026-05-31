@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>软体机器人气动致动模拟</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 软体机器人气动致动模拟</h1>
+            <p class="subtitle">Soft Robot Pneumatic Actuation Simulation - 工程化版</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="simulationCanvas" width="800" height="600"></canvas>
+                <div class="status-bar">
+                    <span id="statusText">就绪 | Ready</span>
+                    <div class="status-actions">
+                        <button id="autoEvaluateBtn" class="btn-secondary">🤖 自动评估</button>
+                        <button id="optimizeBtn" class="btn-primary">⚡ 参数优化</button>
+                        <button id="resetBtn" class="btn-secondary">重置</button>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-card">
+                        <h4>📈 气压-弯曲曲线</h4>
+                        <canvas id="pressureBendChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h4>📊 抓取力-气压曲线</h4>
+                        <canvas id="pressureForceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-section">
+                    <h3>⚙️ 参数控制</h3>
+                    
+                    <div class="control-group">
+                        <label>气压 (Pressure)</label>
+                        <div class="slider-container">
+                            <input type="range" id="pressureSlider" min="0" max="100" value="30">
+                            <span id="pressureValue">30 kPa</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>材料刚度 (Stiffness)</label>
+                        <div class="slider-container">
+                            <input type="range" id="stiffnessSlider" min="10" max="100" value="50">
+                            <span id="stiffnessValue">50 MPa</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>物体位置 (Y轴)</label>
+                        <div class="slider-container">
+                            <input type="range" id="objectYSlider" min="250" max="450" value="350">
+                            <span id="objectYValue">350 px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🎯 抓取评估</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">抓取评分</span>
+                            <span class="data-value" id="gripScore">0</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">评估等级</span>
+                            <span class="data-value" id="gripGrade">-</span>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="gripProgress"></div>
+                    </div>
+                    <div class="eval-details" id="evalDetails">
+                        <span>等待评估...</span>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>📊 运动学数据</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">弯曲角度</span>
+                            <span class="data-value" id="bendAngle">0°</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">抓取力</span>
+                            <span class="data-value" id="gripForce">0 N</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">接触状态</span>
+                            <span class="data-value" id="contactStatus">未接触</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">抓取状态</span>
+                            <span class="data-value" id="gripStatus">未抓取</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>🔬 力学参数</h3>
+                    <div class="data-grid">
+                        <div class="data-item">
+                            <span class="data-label">Cauchy应力</span>
+                            <span class="data-value" id="stressValue">0 MPa</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Green应变</span>
+                            <span class="data-value" id="strainValue">0</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">应变能</span>
+                            <span class="data-value" id="energyValue">0 mJ</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">屈曲状态</span>
+                            <span class="data-value" id="bucklingStatus">稳定</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-section">
+                    <h3>💾 数据管理</h3>
+                    <button id="saveBtn" class="btn-primary">保存当前状态</button>
+                    <button id="loadHistoryBtn" class="btn-secondary">加载历史记录</button>
+                    <button id="clearHistoryBtn" class="btn-danger">清空历史</button>
+                </div>
+
+                <div class="control-section" id="historySection" style="display: none;">
+                    <h3>📜 历史记录</h3>
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="soft_mechanics.js"></script>
+    <script src="simulation.js"></script>
+</body>
+</html>
